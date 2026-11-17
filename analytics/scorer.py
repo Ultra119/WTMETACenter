@@ -65,7 +65,7 @@ def _fit_mul_exponent(sub: pd.DataFrame, mul: pd.Series) -> float:
     best_abs, best_a = None, _DEFAULT_MUL_EXPONENT
 
     for a in np.arange(0.6, 2.01, 0.05):
-        values = sub["SL за игру"].astype(float) / mul.loc[sub.index] ** a
+        values = sub["sl"].astype(float) / mul.loc[sub.index] ** a
         if not np.isfinite(values).all() or (values <= 0).any():
             continue
         residual = _premium_residual(values, sub)
@@ -89,9 +89,9 @@ def _compute_net_sl(df: pd.DataFrame) -> np.ndarray:
 
     repair[~has_vdb] = 0.0
 
-    games = df["Сыграно игр"].values.astype(float)
-    deaths = df["Смерти"].values.astype(float)
-    sl_game = df["SL за игру"].values.astype(float)
+    games = df["battles"].values.astype(float)
+    deaths = df["deaths"].values.astype(float)
+    sl_game = df["sl"].values.astype(float)
 
     deaths_per_game = deaths / np.maximum(games, 1.0)
     repair_per_game = repair * deaths_per_game
@@ -106,7 +106,7 @@ def _compute_activity(df: pd.DataFrame) -> np.ndarray:
     exponent = pd.Series(_DEFAULT_MUL_EXPONENT, index=df.index)
 
     if "Type" in df.columns and "VehicleClass" in df.columns:
-        usable = df[(df["SL за игру"] > 0) & mul.notna()]
+        usable = df[(df["sl"] > 0) & mul.notna()]
         for vtype, sub in usable.groupby("Type"):
             if len(sub) < _MIN_EXPONENT_ROWS:
                 continue
@@ -114,8 +114,8 @@ def _compute_activity(df: pd.DataFrame) -> np.ndarray:
                 _EXPONENT_CACHE[vtype] = _fit_mul_exponent(sub, mul)
             exponent.loc[df["Type"] == vtype] = _EXPONENT_CACHE[vtype]
 
-    games = df["Сыграно игр"].values.astype(float)
-    return df["SL за игру"].astype(float).values / np.maximum(mul.values.astype(float), 1e-9) ** exponent.values
+    games = df["battles"].values.astype(float)
+    return df["sl"].astype(float).values / np.maximum(mul.values.astype(float), 1e-9) ** exponent.values
 
 
 def _weighted_avg_np(values: np.ndarray, weights: np.ndarray) -> float:
@@ -149,13 +149,13 @@ def score(df: pd.DataFrame, settings: dict) -> pd.DataFrame:
     n = len(df)
     
     # Pre-extract numpy arrays
-    games = df["Сыграно игр"].values.astype(float)
-    spawns = np.clip(df["Возрождения"].values.astype(float), 1, None)
+    games = df["battles"].values.astype(float)
+    spawns = np.clip(df["spawns"].values.astype(float), 1, None)
     
-    g_kills = df["Наземные убийства"].values.astype(float)
-    a_kills = df["Воздушные убийства"].values.astype(float)
-    n_kills = df["Морские убийства"].values.astype(float)
-    deaths = df["Смерти"].values.astype(float)
+    g_kills = df["ground_kills"].values.astype(float)
+    a_kills = df["air_kills"].values.astype(float)
+    n_kills = df["naval_kills"].values.astype(float)
+    deaths = df["deaths"].values.astype(float)
     
     wr_raw = (df["WR"].values.astype(float) / 100.0).clip(0.0, 1.0)
     ks_g_raw = g_kills / spawns
@@ -489,7 +489,7 @@ def score(df: pd.DataFrame, settings: dict) -> pd.DataFrame:
     df["KD_GROUND"] = kd_ground
     df["KD_AIR"] = kd_air
     df["KD_NAVAL"] = kd_naval
-    df["Net SL за игру"] = np.round(sl_eff).astype(int)
+    df["net_sl"] = np.round(sl_eff).astype(int)
     
     # FARM_SCORE (already vectorized in original)
     farm_type_groups = np.unique(farm_pg_arr)
@@ -516,7 +516,7 @@ def score(df: pd.DataFrame, settings: dict) -> pd.DataFrame:
     # Drop temporary columns
     drop_cols = [
         c for c in df.columns
-        if (c.startswith("_") or c.startswith("z_")) and c != "Net SL за игру"
+        if (c.startswith("_") or c.startswith("z_")) and c != "net_sl"
     ]
     df = df.drop(columns=drop_cols, errors="ignore")
     

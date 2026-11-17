@@ -69,7 +69,7 @@
             </div>
             <div class="kv kv--ruled kv--eyebrow">
               <span class="kv__k">{{ t('vehicle_card.battles') }}</span>
-              <span class="kv__v">{{ (modeVehicle['Сыграно игр'] ?? 0).toLocaleString() }}</span>
+              <span class="kv__v">{{ (modeVehicle.battles ?? 0).toLocaleString() }}</span>
             </div>
             <div class="kv kv--ruled kv--eyebrow">
               <span class="kv__k">
@@ -138,7 +138,7 @@
             </div>
             <div class="kv mt-2">
               <span class="kv__k">{{ t('vehicle_card.net_sl') }}</span>
-              <span class="kv__v" :style="{ color: slColor(modeVehicle['Net SL за игру']) }">{{ fmtSL(modeVehicle['Net SL за игру']) }}</span>
+              <span class="kv__v" :style="{ color: slColor(modeVehicle.net_sl) }">{{ fmtSL(modeVehicle.net_sl) }}</span>
             </div>
           </div>
 
@@ -169,7 +169,7 @@
               </div>
               <div class="kv">
                 <span class="kv__k">{{ t('vehicle_card.sl_per_game') }}</span>
-                <span class="kv__v" style="color: var(--primary);">{{ fmtSL(modeVehicle['SL за игру']) }}</span>
+                <span class="kv__v" style="color: var(--primary);">{{ fmtSL(modeVehicle.sl) }}</span>
               </div>
             </template>
           </div>

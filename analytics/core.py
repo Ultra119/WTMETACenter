@@ -67,15 +67,15 @@ class AnalyticsCore:
             return df
 
         sum_cols = [c for c in [
-            "Сыграно игр", "Победы", "Возрождения", "Смерти",
-            "Наземные убийства", "Воздушные убийства", "Морские убийства",
+            "battles", "victories", "spawns", "deaths",
+            "ground_kills", "air_kills", "naval_kills",
         ] if c in df.columns]
 
-        wavg_cols = [c for c in ["SL за игру", "RP за игру"] if c in df.columns]
+        wavg_cols = [c for c in ["sl", "rp"] if c in df.columns]
 
         vdb_cols = [c for c in df.columns if c.startswith("vdb_")]
 
-        battles_col = "Сыграно игр"
+        battles_col = "battles"
 
         for col in wavg_cols:
             df[f"__w_{col}"] = df[col] * df[battles_col].clip(lower=0)
@@ -97,17 +97,17 @@ class AnalyticsCore:
             grouped[col] = grouped[f"__w_{col}"] / battles
             grouped.drop(columns=[f"__w_{col}"], inplace=True)
 
-        if "Победы" in grouped.columns:
-            grouped["WR"] = (grouped["Победы"] / battles) * 100.0
+        if "victories" in grouped.columns:
+            grouped["WR"] = (grouped["victories"] / battles) * 100.0
         else:
             grouped["WR"] = 0.0
 
         kills = pd.Series(0.0, index=grouped.index)
-        for kill_col in ("Наземные убийства", "Воздушные убийства", "Морские убийства"):
+        for kill_col in ("ground_kills", "air_kills", "naval_kills"):
             if kill_col in grouped.columns:
                 kills = kills + grouped[kill_col]
-        if "Смерти" in grouped.columns:
-            grouped["KD"] = kills / grouped["Смерти"].clip(lower=1)
+        if "deaths" in grouped.columns:
+            grouped["KD"] = kills / grouped["deaths"].clip(lower=1)
         else:
             grouped["KD"] = 0.0
 
@@ -159,9 +159,9 @@ class AnalyticsCore:
         df_grouped = df.copy()
 
         df_grouped = df_grouped[
-            (df_grouped["BR"]          >= filters["min_br"])   &
-            (df_grouped["BR"]          <= filters["max_br"])   &
-            (df_grouped["Сыграно игр"] >= filters["min_battles"])
+            (df_grouped["BR"]      >= filters["min_br"])   &
+            (df_grouped["BR"]      <= filters["max_br"])   &
+            (df_grouped["battles"] >= filters["min_battles"])
         ]
 
         if df_grouped.empty:

@@ -40,10 +40,10 @@ VEHICLE_TYPE_CATEGORY: dict = {
     "barge":              "SmallFleet",
 }
 
-#   wr    — процент побед
-#   ks_g  — наземные убийства / возрождение
-#   ks_a  — воздушные убийства / возрождение
-#   ks_n  — морские убийства / возрождение
+#   wr    — win rate
+#   ks_g  — ground kills / spawn
+#   ks_a  — air kills / spawn
+#   ks_n  — naval kills / spawn
 
 ROLE_WEIGHTS: dict = {
     "medium_tank":        {"wr": 0.20, "ks_g": 0.35, "ks_a": 0.00, "ks_n": 0.00, "act": 0.45},

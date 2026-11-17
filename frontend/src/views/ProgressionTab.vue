@@ -713,13 +713,13 @@ watchEffect(() => {
     v.Verdict       = VERDICT_PREM
     v.Prem_Pain_Fix = painEras.has(v._era_int)
 
-    const premNetSl = parseFloat(v['Net SL за игру']) || 0
+    const premNetSl = parseFloat(v.net_sl) || 0
 
     const candidates = stdVehicles.filter(s => s._era_int === v._era_int)
 
     let bestNetSl = 0
     for (const s of candidates) {
-      const netSl = parseFloat(s['Net SL за игру']) || 0
+      const netSl = parseFloat(s.net_sl) || 0
       if (netSl > bestNetSl) bestNetSl = netSl
     }
 

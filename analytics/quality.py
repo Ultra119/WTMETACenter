@@ -64,7 +64,7 @@ def check_records(checks: Checks, period: str, records: list[dict]) -> None:
     if missing_br:
         checks.fail(f"{period}: {missing_br} rows without BR")
 
-    below_gate = sum(1 for r in records if (r.get("Сыграно игр") or 0) < 1)
+    below_gate = sum(1 for r in records if (r.get("battles") or 0) < 1)
     if below_gate:
         checks.fail(f"{period}: {below_gate} rows with no battles")
 
@@ -79,7 +79,7 @@ def check_records(checks: Checks, period: str, records: list[dict]) -> None:
     if bad_ci:
         checks.fail(f"{period}: {bad_ci} rows with a WR interval that excludes WR")
 
-    low_sample = sum(1 for r in records if (r.get("Сыграно игр") or 0) < 250)
+    low_sample = sum(1 for r in records if (r.get("battles") or 0) < 250)
     if low_sample and low_sample / len(records) > 0.75:
         checks.fail(
             f"{period}: {low_sample / len(records):.0%} of rows have under 250 battles"

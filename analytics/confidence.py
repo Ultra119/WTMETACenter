@@ -31,11 +31,11 @@ def add_confidence(df: pd.DataFrame) -> pd.DataFrame:
 
     df = df.copy()
 
-    battles = df["Сыграно игр"].astype(float).clip(lower=0).to_numpy(dtype=float)
+    battles = df["battles"].astype(float).clip(lower=0).to_numpy(dtype=float)
     n = battles
 
-    if "Победы" in df.columns:
-        w = np.clip(df["Победы"].astype(float).to_numpy(dtype=float), 0.0, n)
+    if "victories" in df.columns:
+        w = np.clip(df["victories"].astype(float).to_numpy(dtype=float), 0.0, n)
     else:
         w = np.clip(n * df["WR"].to_numpy(dtype=float) / 100.0, 0.0, n)
 

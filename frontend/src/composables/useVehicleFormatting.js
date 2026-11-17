@@ -153,21 +153,6 @@ export function vehicleDisplayName(v) {
   return v?.Name ?? ''
 }
 
-export const SAFE_KEYS = {
-  'Сыграно игр':    'battles',
-  'Net SL за игру': 'net_sl',
-  'SL за игру':     'sl',
-  'RP за игру':     'rp',
-}
-
-const _normRowCache = new WeakMap()
-
 export function normRow(v) {
-  if (_normRowCache.has(v)) return _normRowCache.get(v)
-  const row = { ...v }
-  for (const [orig, safe] of Object.entries(SAFE_KEYS)) {
-    if (orig in row) row[safe] = row[orig]
-  }
-  _normRowCache.set(v, row)
-  return row
+  return v
 }

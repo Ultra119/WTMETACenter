@@ -224,7 +224,7 @@ function buildWtBrackets(stepsN) {
   })
 }
 
-const battlesOf = v => v['Сыграно игр'] ?? 0
+const battlesOf = v => v.battles ?? 0
 
 const SHRINK_BATTLES = 1000
 

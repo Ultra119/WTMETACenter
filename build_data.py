@@ -28,9 +28,9 @@ from analytics.constants import WT_BR_STEPS
 
 _KEEP_COLS = [
     "Name", "Nation", "BR", "Type", "Mode", "VehicleClass",
-    "Сыграно игр", "WR", "WR_CI_LOW", "WR_CI_HIGH", "WR_SAMPLE_OK",
+    "battles", "WR", "WR_CI_LOW", "WR_CI_HIGH", "WR_SAMPLE_OK",
     "KD", "KD_GROUND", "KD_AIR", "KD_NAVAL",
-    "SL за игру", "RP за игру", "Net SL за игру",
+    "sl", "rp", "net_sl",
     "META_SCORE", "FARM_SCORE",
     "vdb_hull_front",  "vdb_hull_side",  "vdb_hull_rear",
     "vdb_turret_front","vdb_turret_side","vdb_turret_rear",

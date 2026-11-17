@@ -90,10 +90,10 @@ def load_json_files(script_dir: str) -> list:
 
 def extract_br(raw: str) -> float:
     s = str(raw)
-    if "БР" in s:
+    if "BR" in s:
         try:
             parts = s.split()
-            idx   = parts.index("БР")
+            idx   = parts.index("BR")
             if idx + 1 < len(parts):
                 return float(parts[idx + 1])
         except Exception:
@@ -170,24 +170,38 @@ def clean_dataframe(df: pd.DataFrame, vehicle_db) -> pd.DataFrame:
         df["weapon_types"]  = [[] for _ in range(len(df))]
 
     int_cols = [
-        "Сыграно игр", "Победы", "Возрождения", "Смерти",
-        "Наземные убийства", "Воздушные убийства", "Морские убийства",
-        "Убийств за возрождение",
+        "battles", "victories", "spawns", "deaths",
+        "ground_kills", "air_kills", "naval_kills",
+        "kills_per_spawn",
     ]
 
-    if "Морские убийства" not in df.columns:
-        df["Морские убийства"] = 0
+    if "naval_kills" not in df.columns:
+        df["naval_kills"] = 0
     for col in int_cols:
         if col in df.columns:
             df[col] = _to_number(df[col])
+        else:
+            df[col] = 0
 
-    for col in ("SL за игру", "RP за игру"):
+    for col in ("sl", "rp"):
         df[col] = _to_number(df[col]) if col in df.columns else 0.0
 
-    df["KD"] = _to_number(df["Убийств за смерть"].str.replace(",", ".", regex=False)) \
-        if "Убийств за смерть" in df.columns else 0.0
+    if "KD" not in df.columns or df["KD"].isna().all():
+        if "kills_per_death" in df.columns:
+            df["KD"] = _to_number(df["kills_per_death"].astype(str).str.replace(",", ".", regex=False))
+        elif "deaths" in df.columns:
+            kills = df.get("ground_kills", 0) + df.get("air_kills", 0) + df.get("naval_kills", 0)
+            df["KD"] = kills / df["deaths"].clip(lower=1)
+        else:
+            df["KD"] = 0.0
 
-    df["WR"] = _to_number(df["Процент побед"]) if "Процент побед" in df.columns else 0.0
+    if "WR" not in df.columns or df["WR"].isna().all():
+        if "win_rate" in df.columns:
+            df["WR"] = _to_number(df["win_rate"])
+        elif "victories" in df.columns and "battles" in df.columns:
+            df["WR"] = (df["victories"] / df["battles"].clip(lower=1)) * 100.0
+        else:
+            df["WR"] = 0.0
 
     raw_br = (
         df["Rank_Info"].apply(extract_br)
@@ -242,7 +256,7 @@ def clean_dataframe(df: pd.DataFrame, vehicle_db) -> pd.DataFrame:
             df.loc[valid, "Type"] = df.loc[valid, "vdb_vehicle_type"]
             log_debug(
                 f"[VehicleDB] Type updated by {int(valid.sum())} strings "
-                f"from {len(df)} (через vdb_vehicle_type)"
+                f"from {len(df)} (via vdb_vehicle_type)"
             )
 
     _KNOWN_TYPES = set(VEHICLE_TYPE_CATEGORY.keys())

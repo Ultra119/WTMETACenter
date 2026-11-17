@@ -214,8 +214,8 @@ export const useDataStore = defineStore('data', () => {
             kd:      entry.KD ?? null,
             meta:    entry.META_SCORE ?? null,
             farm:    entry.FARM_SCORE ?? null,
-            battles: entry['Сыграно игр'] ?? null,
-            netSl:   entry['Net SL за игру'] ?? null,
+            battles: entry.battles ?? null,
+            netSl:   entry.net_sl ?? null,
           })
         }
       } catch (e) {
@@ -280,7 +280,7 @@ export const useDataStore = defineStore('data', () => {
       v.Mode === currentMode &&
       v.BR   >= brMin &&
       v.BR   <= brMax &&
-      (v['Сыграно игр'] ?? 0) >= minB &&
+      (v.battles ?? 0) >= minB &&
       cls.includes(v.VehicleClass ?? 'Standard') &&
       typeSet.has(v.Type)
     )
